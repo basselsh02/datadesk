@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "datadesk"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

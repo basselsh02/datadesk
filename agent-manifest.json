@@ -1,0 +1,82 @@
+{
+  "brand": "DataDesk Assistant",
+  "networks": [
+    {
+      "name": "datadesk",
+      "front_man": "datadesk_assistant",
+      "hocon": "./datadesk.network.json",
+      "description": "Ask about the datasets on this page, compare groups, check correlations, or paste a CSV to analyze.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which city has the highest average coffee price?",
+        "Does more study time go with higher exam scores in the study data?",
+        "Switch to the study scores data and describe every column.",
+        "Here is a CSV: city,sales then Cairo,120 then Alexandria,95 then Giza,80. Which city sells most?",
+        "Predict next month's coffee sales."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "datadesk",
+    "front_man": "datadesk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "datadesk",
+        "front_man": "datadesk_assistant",
+        "aliases": [
+          "datadesk",
+          "datadesk_assistant"
+        ],
+        "url": "datadesk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "select_dataset",
+      "load_csv",
+      "describe_dataset",
+      "group_summary",
+      "correlate",
+      "top_rows"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="DataDesk: a small open agentic website for quick data analysis. Explore sample datasets or paste a CSV, and ask an assistant that runs in your browser with your own AI key.">
+    <title>DataDesk · open agentic data desk</title>
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#">Data<span>Desk</span></a>
+      <nav aria-label="Main navigation"><a href="#data">Data</a><a href="#analyze">Analyze</a><a href="#assistant">Ask the assistant</a></nav>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">Open agentic website</p>
+        <h1>Quick answers from small data.</h1>
+        <p>Pick a sample dataset or paste your own CSV, then use the buttons or ask the assistant. All the math runs in your browser. Sample data is synthetic.</p>
+      </section>
+      <section id="data" aria-labelledby="data-heading">
+        <h2 id="data-heading">Data</h2>
+        <label for="dataset-select">Dataset</label>
+        <select id="dataset-select"></select>
+        <p id="dataset-note"></p>
+        <div id="preview" class="scroll" tabindex="0" aria-label="First rows of the dataset"></div>
+        <form id="csv-form">
+          <h3>Paste your own CSV</h3>
+          <label for="csv-name">Name</label>
+          <input id="csv-name" maxlength="60" value="My data" required>
+          <label for="csv-text">CSV (header line first, up to 2000 rows)</label>
+          <textarea id="csv-text" rows="4" placeholder="city,sales&#10;Cairo,120&#10;Alexandria,95" required></textarea>
+          <button type="submit">Load CSV</button>
+        </form>
+      </section>
+      <section id="analyze" aria-labelledby="analyze-heading">
+        <h2 id="analyze-heading">Analyze</h2>
+        <div class="tools">
+          <div>
+            <h3>Group summary</h3>
+            <label for="group-by">Group by</label><select id="group-by"></select>
+            <label for="metric">Metric</label><select id="metric"></select>
+            <label for="aggregate">Aggregate</label>
+            <select id="aggregate"><option>mean</option><option>median</option><option>sum</option><option>min</option><option>max</option><option>count</option></select>
+            <button id="btn-group" type="button">Summarize</button>
+            <button id="btn-top" type="button">Top 5 by metric</button>
+          </div>
+          <div>
+            <h3>Correlation</h3>
+            <label for="corr-x">X</label><select id="corr-x"></select>
+            <label for="corr-y">Y</label><select id="corr-y"></select>
+            <button id="btn-corr" type="button">Correlate</button>
+          </div>
+          <div>
+            <h3>Whole dataset</h3>
+            <button id="btn-describe" type="button">Describe columns</button>
+          </div>
+        </div>
+        <p id="tool-status" role="status" class="error"></p>
+        <div id="result" class="scroll" aria-live="polite"></div>
+      </section>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask DataDesk</h2>
+  <p>Ask which dataset to use, which group scores highest, or how two columns relate. It reads the data on this page and runs the same analyses as the buttons above. It cannot predict, train models or fetch outside data.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+      <footer>
+        <p>DataDesk is an open agentic website built for the Open Agentic Web Challenge. Its agent network is public: <a href="datadesk.network.json">datadesk.network.json</a>, <a href="agent-manifest.json">agent-manifest.json</a>. Source: <a href="https://github.com/basselsh02/datadesk">github.com/basselsh02/datadesk</a>.</p>
+      </footer>
+    </main>
+  </body>
+</html>
