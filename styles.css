@@ -24,6 +24,41 @@ th { background:#eef2fa; }
 .bar-row i { font-style:normal; color:var(--muted); }
 footer { margin-top:48px; color:var(--muted); font-size:.85rem; }
 .visually-hidden { position:absolute; left:-9999px; }
+
+/* ---- Page design: reading order, cards and results ---- */
+h2 { font-size:1.35rem; margin:0 0 .5em; }
+h3 { font-size:1rem; margin:0 0 .35em; }
+.intro { padding:8px 0 4px; }
+.lede { font-size:1.08rem; color:#2b3446; max-width:62ch; margin:.4em 0 0; }
+.steps { display:flex; flex-wrap:wrap; gap:10px; list-style:none; padding:0; margin:18px 0 0; }
+.steps li { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--border); border-radius:999px; padding:6px 14px 6px 6px; font-size:.9rem; font-weight:600; }
+.steps span { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--primary); color:#fff; font-size:.8rem; }
+.note { color:var(--muted); font-size:.9rem; }
+.caption { color:var(--muted); font-size:.82rem; margin:.35em 0 .8em; }
+.card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:18px; margin-top:16px; }
+.card h3 { margin-top:0; }
+.tools .card { margin-top:0; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+#preview { margin-top:4px; }
+.chip { border:1px solid var(--border); border-radius:999px; padding:2px 9px; font-size:.78rem; color:var(--muted); background:#fff; }
+.num-chip { color:var(--primary); border-color:#c7d4f5; background:#f3f6fe; }
+.result-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:18px; margin-top:18px; }
+.result-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:10px; }
+.result-head h3 { margin:0; }
+.pill { font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.finding { font-size:1.02rem; margin:.2em 0 .3em; }
+.num { text-align:right; font-variant-numeric:tabular-nums; }
+.bars { margin-top:14px; }
+.bars .caption { margin:.6em 0 0; }
+.samples { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
+.samples button { margin:0; background:#eef2fa; color:var(--fg); border:1px solid var(--border); border-radius:999px; padding:6px 13px; font-size:.85rem; }
+.samples button:hover { background:#e2e9f8; }
+button.secondary { background:transparent; color:var(--primary); border:1px solid var(--primary); }
+.plain { padding-left:1.1em; color:var(--muted); font-size:.9rem; }
+.plain li { margin:.2em 0; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid #93b4ff; outline-offset:2px; }
+#open p { max-width:70ch; }
+code { background:#eef2fa; padding:1px 5px; border-radius:4px; font-size:.9em; }
 /* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
 .assistant { margin-top: 48px; }
 
@@ -114,6 +149,9 @@ body > dialog button { margin-right: 8px; }
 .assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
 
 @media (max-width: 760px) {
+  main { padding:18px 16px; }
+  header { flex-wrap:wrap; gap:6px; padding:12px 16px; }
+  nav a { margin-left:0; margin-right:14px; }
   .assistant-panels { grid-template-columns: 1fr; }
   /* On a phone, each detail goes under its label, so an email is not split. */
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }

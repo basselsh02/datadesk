@@ -13,7 +13,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Hi. I can summarize the loaded dataset, compare groups, check how two columns relate, or analyze CSV you paste in. What would you like to know?";
+  static GREETING = "Hi. I can summarize the loaded dataset, compare groups, check how two columns relate, or analyze CSV you paste in. Ask me what a statistics word like p-value means and I can ask Endpoint Primer, another agentic site, for you. What would you like to know?";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

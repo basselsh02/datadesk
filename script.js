@@ -221,6 +221,16 @@ class Stats {
     return Stats.round(fn(values));
   }
 
+  /** A plain word for how strong a Pearson correlation is, on the usual scale. */
+  static strength(r) {
+    const size = Math.abs(r);
+    if (size < 0.2) return "very weak";
+    if (size < 0.4) return "weak";
+    if (size < 0.6) return "moderate";
+    if (size < 0.8) return "strong";
+    return "very strong";
+  }
+
   static correlation(xs, ys) {
     const n = xs.length;
     const mx = Stats.mean(xs);
@@ -293,6 +303,13 @@ class DataDeskPage {
       })),
       activePreview: active.rows.slice(0, 5),
       limits: { maxRows: Stats.MAX_ROWS, maxColumns: Stats.MAX_COLUMNS, aggregates: ["count", "mean", "median", "sum", "min", "max"] },
+      // Page facts the assistant may quote: this site's own address, the network another
+      // agent site calls, and the partner it can ask.
+      links: {
+        page: "https://basselsh02.github.io/datadesk/",
+        network: "https://basselsh02.github.io/datadesk/datadesk",
+        endpointPrimer: "https://endpoint-primer.pages.dev/",
+      },
       lastResult: this.lastResult,
     };
   }
@@ -453,14 +470,18 @@ class DataDeskPage {
     return node;
   }
 
-  static table(rows, columns) {
+  static table(rows, columns, numericColumns = []) {
     const table = DataDeskPage.el("table");
+    const numeric = new Set(numericColumns);
     const head = DataDeskPage.el("tr");
-    columns.forEach((c) => head.append(DataDeskPage.el("th", c)));
+    columns.forEach((c) => head.append(DataDeskPage.el("th", c, numeric.has(c) ? { class: "num" } : {})));
     table.append(head);
     rows.forEach((row) => {
       const tr = DataDeskPage.el("tr");
-      columns.forEach((c) => tr.append(DataDeskPage.el("td", String(row[c] ?? ""))));
+      columns.forEach((c) => {
+        const isNumber = typeof row[c] === "number" || numeric.has(c);
+        tr.append(DataDeskPage.el("td", String(row[c] ?? ""), isNumber ? { class: "num" } : {}));
+      });
       table.append(tr);
     });
     return table;
@@ -470,6 +491,11 @@ class DataDeskPage {
     if (typeof document === "undefined" || !document.querySelector("#dataset-select")) {
       return;
     }
+    this.renderData();
+    this.renderResult();
+  }
+
+  renderData() {
     const d = this.active();
     const select = document.querySelector("#dataset-select");
     select.replaceChildren(...[...this.datasets.values()].map((x) => {
@@ -478,7 +504,14 @@ class DataDeskPage {
       return option;
     }));
     document.querySelector("#dataset-note").textContent = `${d.note} ${d.rows.length} rows, ${d.columns.length} columns.`;
-    document.querySelector("#preview").replaceChildren(DataDeskPage.table(d.rows.slice(0, 8), d.columns));
+    const chips = document.querySelector("#column-chips");
+    if (chips) {
+      chips.replaceChildren(...d.columns.map((name) => {
+        const numeric = Stats.isNumeric(d.rows, name);
+        return DataDeskPage.el("span", `${name} · ${numeric ? "number" : "text"}`, { class: numeric ? "chip num-chip" : "chip" });
+      }));
+    }
+    document.querySelector("#preview").replaceChildren(DataDeskPage.table(d.rows.slice(0, 8), d.columns, d.columns.filter((c) => Stats.isNumeric(d.rows, c))));
     const columnOptions = (list) => list.map((c) => DataDeskPage.el("option", c, { value: c }));
     const numeric = d.columns.filter((c) => Stats.isNumeric(d.rows, c));
     document.querySelector("#group-by").replaceChildren(...columnOptions(d.columns));
@@ -493,53 +526,85 @@ class DataDeskPage {
     pick("#metric", useful.length ? useful : numeric, 0);
     pick("#corr-x", useful.length ? useful : numeric, 0);
     pick("#corr-y", useful.length ? useful : numeric, 99);
-    this.renderResult();
   }
 
   renderResult() {
     const box = document.querySelector("#result");
+    const heading = document.querySelector("#result-heading");
+    const meta = document.querySelector("#result-meta");
     const r = this.lastResult;
+    if (!box) {
+      return;
+    }
+    const setHead = (title, pill) => {
+      if (heading) heading.textContent = title;
+      if (meta) meta.textContent = pill;
+    };
     if (!r) {
+      setHead("Result", "nothing run yet");
       box.replaceChildren(DataDeskPage.el("p", "No result yet. Run an analysis above, or ask the assistant."));
       return;
     }
+    const dataset = this.datasets.get(r.dataset);
+    const rowCount = dataset ? dataset.rows.length : r.rows;
     const nodes = [];
     if (r.kind === "describe") {
-      nodes.push(DataDeskPage.el("h3", `Summary of ${r.dataset}`));
+      setHead("Column summary", `${rowCount} rows · ${r.columns.length} columns · ${r.dataset}`);
+      const numeric = r.columns.filter((c) => c.type === "number").map((c) => c.column);
       nodes.push(DataDeskPage.table(r.columns.map((c) => ({
         column: c.column, type: c.type, count: c.count, mean: c.mean ?? "", median: c.median ?? "", std: c.std ?? "",
         min: c.min ?? "", max: c.max ?? "", distinct: c.distinct ?? "",
-      })), ["column", "type", "count", "mean", "median", "std", "min", "max", "distinct"]));
+      })), ["column", "type", "count", "mean", "median", "std", "min", "max", "distinct"], ["count", "mean", "median", "std", "min", "max", "distinct"]));
+      nodes.push(DataDeskPage.el("p", "Numbers use the rows that have a value in that column. Text columns show how many distinct values they hold.", { class: "caption" }));
     } else if (r.kind === "group_summary") {
-      nodes.push(DataDeskPage.el("h3", `${r.aggregate}${r.metric ? " of " + r.metric : ""} by ${r.groupBy}`));
-      nodes.push(DataDeskPage.table(r.groups, ["group", "rows", "value"]));
+      setHead(`${r.aggregate}${r.metric ? " of " + r.metric : ""} by ${r.groupBy}`, `${rowCount} rows · ${r.groups.length} groups · ${r.dataset}`);
+      nodes.push(DataDeskPage.table(r.groups, ["group", "rows", "value"], ["rows", "value"]));
       nodes.push(DataDeskPage.bars(r.groups));
     } else if (r.kind === "correlation") {
-      nodes.push(DataDeskPage.el("h3", `${r.x} vs ${r.y}`));
-      nodes.push(DataDeskPage.el("p", `Pearson r = ${r.r} over ${r.rows} rows. Fit: ${r.y} = ${r.slope} x ${r.x} + ${r.intercept}. ${r.note}`));
+      setHead(`${r.x} vs ${r.y}`, `${r.rows} rows · ${r.dataset}`);
+      nodes.push(DataDeskPage.el("p", `Pearson r = ${r.r}, a ${Stats.strength(r.r)} ${r.r < 0 ? "negative" : "positive"} relationship over ${r.rows} rows. Least-squares fit: ${r.y} = ${r.slope} × ${r.x} + ${r.intercept}.`, { class: "finding" }));
+      nodes.push(DataDeskPage.el("p", `${r.note} r runs from -1 to 1; this page does not test whether it differs from zero.`, { class: "caption" }));
     } else if (r.kind === "top_rows") {
-      nodes.push(DataDeskPage.el("h3", `${r.order} ${r.column}`));
-      nodes.push(DataDeskPage.table(r.rows, r.rows.length ? Object.keys(r.rows[0]) : []));
+      setHead(`${r.order} ${r.column}`, `${r.rows.length} rows · ${r.dataset}`);
+      nodes.push(DataDeskPage.table(r.rows, r.rows.length ? Object.keys(r.rows[0]) : [], r.rows.length ? Object.keys(r.rows[0]).filter((k) => typeof r.rows[0][k] === "number") : []));
     }
     box.replaceChildren(...nodes);
   }
 
   static bars(groups) {
-    const wrap = DataDeskPage.el("div", undefined, { class: "bars", role: "img", "aria-label": "Bar chart of the table above" });
+    const shown = groups.slice(0, 12);
+    const label = shown.map((g) => `${g.group} ${g.value}`).join(", ");
+    const wrap = DataDeskPage.el("div", undefined, { class: "bars", role: "img", "aria-label": `Bar chart of the table above: ${label}` });
     const max = Math.max(...groups.map((g) => Math.abs(g.value ?? 0)), 1e-9);
-    groups.slice(0, 12).forEach((g) => {
+    shown.forEach((g) => {
       const row = DataDeskPage.el("div", undefined, { class: "bar-row" });
       const bar = DataDeskPage.el("span", undefined, { class: "bar" });
       bar.style.width = `${Math.max(2, (Math.abs(g.value ?? 0) / max) * 100)}%`;
       row.append(DataDeskPage.el("b", g.group), bar, DataDeskPage.el("i", String(g.value)));
       wrap.append(row);
     });
+    wrap.append(DataDeskPage.el("p", `Bar length is relative to the largest value, ${max === 1e-9 ? 0 : max}.`, { class: "caption" }));
     return wrap;
   }
 
   bind() {
     const $ = (s) => document.querySelector(s);
     const status = (message) => { $("#tool-status").textContent = message; };
+    // Example questions put their words in the assistant's own input, so the visitor still
+    // sends it themselves. Without a key, they land on the settings panel instead.
+    const samples = $("#assistant-samples");
+    if (samples) {
+      samples.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-question]");
+        if (!button) return;
+        const input = $("#ns-input");
+        if (input) {
+          input.value = button.dataset.question;
+          input.focus();
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+    }
     const report = (result) => status(result && result.ok === false ? result.reason : "");
     $("#dataset-select").addEventListener("change", (e) => report(this.selectDataset(e.target.value)));
     $("#btn-describe").addEventListener("click", () => report(this.describe()));

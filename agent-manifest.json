@@ -14,6 +14,7 @@
         "Does more study time go with higher exam scores in the study data?",
         "Switch to the study scores data and describe every column.",
         "Here is a CSV: city,sales then Cairo,120 then Alexandria,95 then Giza,80. Which city sells most?",
+        "Is the difference between the cities statistically significant?",
         "Predict next month's coffee sales."
       ]
     }
@@ -23,11 +24,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://endpoint-primer.pages.dev"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only."
+    "note": "Local agents and page-local actions, plus the partner site in allowed_peers, which the visitor agrees to on a consent card before anything is sent."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

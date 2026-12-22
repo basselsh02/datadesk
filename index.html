@@ -12,25 +12,33 @@
   <body>
     <header>
       <a class="brand" href="#">Data<span>Desk</span></a>
-      <nav aria-label="Main navigation"><a href="#data">Data</a><a href="#analyze">Analyze</a><a href="#assistant">Ask the assistant</a></nav>
+      <nav aria-label="Main navigation"><a href="#data">Data</a><a href="#analyze">Analyze</a><a href="#assistant">Ask the assistant</a><a href="#open">Open agent</a></nav>
     </header>
     <main>
       <section class="intro">
         <p class="eyebrow">Open agentic website</p>
         <h1>Quick answers from small data.</h1>
-        <p>Pick a sample dataset or paste your own CSV, then use the buttons or ask the assistant. All the math runs in your browser. Sample data is synthetic.</p>
+        <p class="lede">Pick a sample dataset or paste your own CSV. Every number is computed in your browser by this page's own code, and an assistant can run the same analyses for you when you ask in plain words.</p>
+        <ol class="steps">
+          <li><span>1</span>Pick the data</li>
+          <li><span>2</span>Summarize, compare, correlate</li>
+          <li><span>3</span>Ask the assistant</li>
+        </ol>
+        <p class="note">The analyses need no key. The chat runs on your own AI provider key, added in <a href="#assistant">AI model settings</a> below.</p>
       </section>
       <section id="data" aria-labelledby="data-heading">
         <h2 id="data-heading">Data</h2>
         <label for="dataset-select">Dataset</label>
         <select id="dataset-select"></select>
-        <p id="dataset-note"></p>
+        <p id="dataset-note" class="note"></p>
+        <div id="column-chips" class="chips" aria-label="Columns in this dataset"></div>
         <div id="preview" class="scroll" tabindex="0" aria-label="First rows of the dataset"></div>
-        <form id="csv-form">
+        <form id="csv-form" class="card">
           <h3>Paste your own CSV</h3>
+          <p class="caption">Header line first, then one row per line. It stays in this browser tab and is never shared with another site.</p>
           <label for="csv-name">Name</label>
           <input id="csv-name" maxlength="60" value="My data" required>
-          <label for="csv-text">CSV (header line first, up to 2000 rows)</label>
+          <label for="csv-text">CSV (up to 2000 rows, 30 columns)</label>
           <textarea id="csv-text" rows="4" placeholder="city,sales&#10;Cairo,120&#10;Alexandria,95" required></textarea>
           <button type="submit">Load CSV</button>
         </form>
@@ -38,45 +46,68 @@
       <section id="analyze" aria-labelledby="analyze-heading">
         <h2 id="analyze-heading">Analyze</h2>
         <div class="tools">
-          <div>
+          <div class="card">
             <h3>Group summary</h3>
+            <p class="caption">One row per group, with a bar chart.</p>
             <label for="group-by">Group by</label><select id="group-by"></select>
             <label for="metric">Metric</label><select id="metric"></select>
             <label for="aggregate">Aggregate</label>
             <select id="aggregate"><option>mean</option><option>median</option><option>sum</option><option>min</option><option>max</option><option>count</option></select>
             <button id="btn-group" type="button">Summarize</button>
-            <button id="btn-top" type="button">Top 5 by metric</button>
+            <button id="btn-top" type="button" class="secondary">Top 5 by metric</button>
           </div>
-          <div>
+          <div class="card">
             <h3>Correlation</h3>
+            <p class="caption">Pearson r and a least-squares line between two numeric columns.</p>
             <label for="corr-x">X</label><select id="corr-x"></select>
             <label for="corr-y">Y</label><select id="corr-y"></select>
             <button id="btn-corr" type="button">Correlate</button>
           </div>
-          <div>
+          <div class="card">
             <h3>Whole dataset</h3>
+            <p class="caption">Count, mean, median, standard deviation, min, max, and the top values in text columns.</p>
             <button id="btn-describe" type="button">Describe columns</button>
           </div>
         </div>
         <p id="tool-status" role="status" class="error"></p>
-        <div id="result" class="scroll" aria-live="polite"></div>
+        <div class="result-card">
+          <div class="result-head">
+            <h3 id="result-heading">Result</h3>
+            <span id="result-meta" class="pill">nothing run yet</span>
+          </div>
+          <div id="result" class="scroll" aria-live="polite"></div>
+        </div>
       </section>
-<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-  <h2 id="assistant-heading">Ask DataDesk</h2>
-  <p>Ask which dataset to use, which group scores highest, or how two columns relate. It reads the data on this page and runs the same analyses as the buttons above. It cannot predict, train models or fetch outside data.</p>
-  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
-  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
-  <div id="agent-app">
-    <div data-ns-slot="header"></div>
-    <div class="assistant-panels">
-      <div data-ns-slot="chat"></div>
-      <div data-ns-slot="agents"></div>
-    </div>
-    <div data-ns-slot="settings"></div>
-  </div>
-</section>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask DataDesk</h2>
+        <p>Ask which dataset to use, which group scores highest, or how two columns relate. The assistant reads the data on this page and runs the same analyses as the buttons above, in the same code. It cannot predict, train models or fetch outside data.</p>
+        <div class="samples" id="assistant-samples" aria-label="Example questions">
+          <button type="button" data-question="Which city has the highest average coffee price?">Which city has the highest average coffee price?</button>
+          <button type="button" data-question="Does more study time go with higher exam scores in the study data?">Does study time go with exam scores?</button>
+          <button type="button" data-question="What does a p-value actually tell me?">What does a p-value tell me?</button>
+        </div>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. The p-value question is answered by <a href="https://endpoint-primer.pages.dev/" target="_blank" rel="noopener">Endpoint Primer</a>, a partner agentic site the assistant asks only after you agree on a card.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+      <section id="open" aria-labelledby="open-heading">
+        <h2 id="open-heading">Open agent network</h2>
+        <p>DataDesk publishes its agent network as data, so any other agentic website can run it in its own visitor's browser. Call it at <a href="datadesk.network.json"><code>basselsh02.github.io/datadesk/datadesk</code></a>; it shares five read-only analyses of the two sample datasets and nothing a visitor pasted. The assistant here can in turn ask <a href="https://endpoint-primer.pages.dev/" target="_blank" rel="noopener">Endpoint Primer</a> what a statistics word means.</p>
+        <ul class="plain">
+          <li><a href="datadesk.network.json">datadesk.network.json</a> · the network, generated from <a href="https://github.com/basselsh02/datadesk/blob/main/datadesk.hocon">datadesk.hocon</a></li>
+          <li><a href="agent-manifest.json">agent-manifest.json</a> · the site's published networks and policy</li>
+          <li><a href="bridge/action-bridge.html">bridge/action-bridge.html</a> · the page another agent site loads to run this network</li>
+        </ul>
+      </section>
       <footer>
-        <p>DataDesk is an open agentic website built for the Open Agentic Web Challenge. Its agent network is public: <a href="datadesk.network.json">datadesk.network.json</a>, <a href="agent-manifest.json">agent-manifest.json</a>. Source: <a href="https://github.com/basselsh02/datadesk">github.com/basselsh02/datadesk</a>.</p>
+        <p>DataDesk is an open agentic website built for the Open Agentic Web Challenge. Source: <a href="https://github.com/basselsh02/datadesk">github.com/basselsh02/datadesk</a>. Sample data is synthetic.</p>
       </footer>
     </main>
   </body>
